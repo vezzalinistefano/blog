@@ -41,8 +41,13 @@ Thumbs.db
 
 # Blog specific
 storage/
+storage.bak/
 logs/
 *.log
+
+# Claude files (private configuration)
+CLAUDE_GUIDE.md
+CLAUDE.md
 
 # Environment files
 .env
