@@ -8,15 +8,23 @@ import (
 	"net/http"
 
 	"github.com/vezzalinistefano/blog/internal/logger"
+	"github.com/vezzalinistefano/blog/internal/template"
 )
 
-type Handler struct {
-	logger logger.Logger
+// TemplateRenderer defines the interface for rendering templates
+type TemplateRenderer interface {
+	Render(w http.ResponseWriter, templateName string, data template.PageData) error
 }
 
-func New(l logger.Logger) *Handler {
+type Handler struct {
+	logger   logger.Logger
+	renderer TemplateRenderer
+}
+
+func New(l logger.Logger, renderer TemplateRenderer) *Handler {
 	return &Handler{
-		logger: l,
+		logger:   l,
+		renderer: renderer,
 	}
 }
 
@@ -38,14 +46,16 @@ func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
 	h.logger.Info("home page requested", "method", r.Method, "user_agent", r.Header.Get("User-Agent"))
 
 	w.Header().Set("Content-Type", "text/html")
-	fmt.Fprint(w, `<!DOCTYPE html>
-<html>
-<head>
-    <title>ZZave Blog</title>
-</head>
-<body>
-    <h1>Welcome to ZZave Blog</h1>
-    <p>A blog powered by Go and HTMX</p>
-</body>
-</html>`)
+	
+	data := template.PageData{
+		Title:     "ZZave Blog",
+		PageTitle: "ZZave Blog",
+		Content:   "A modern blog powered by Go and HTMX",
+	}
+	
+	if err := h.renderer.Render(w, "home", data); err != nil {
+		h.logger.Error("failed to render home template", "error", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 }

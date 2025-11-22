@@ -10,6 +10,7 @@ import (
 	"github.com/vezzalinistefano/blog/internal/handler"
 	"github.com/vezzalinistefano/blog/internal/logger"
 	"github.com/vezzalinistefano/blog/internal/server"
+	"github.com/vezzalinistefano/blog/internal/template"
 )
 
 func main() {
@@ -29,8 +30,14 @@ func main() {
 		log.Fatalf("failed to initialize logger: %v", err)
 	}
 	
+	// Initialize template renderer
+	renderer, err := template.New("web/templates", l)
+	if err != nil {
+		log.Fatalf("failed to initialize template renderer: %v", err)
+	}
+	
 	// Initialize dependencies
-	h := handler.New(l)
+	h := handler.New(l, renderer)
 	s := server.New(cfg, h, l)
 	
 	// Start server

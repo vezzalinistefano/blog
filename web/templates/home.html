@@ -1,0 +1,35 @@
+{{define "content"}}
+<div class="hero">
+    <h1 class="hero-title">Welcome to ZZave Blog</h1>
+    <p class="hero-subtitle">A modern blog powered by Go and HTMX</p>
+    <div class="hero-actions">
+        <a href="/posts" class="btn btn-primary">Read Posts</a>
+        <a href="/about" class="btn btn-secondary">About</a>
+    </div>
+</div>
+
+<section class="recent-posts">
+    <h2 class="section-title">Recent Posts</h2>
+    <div class="posts-grid" hx-get="/api/posts/recent" hx-trigger="load" hx-target="this">
+        <div class="loading">Loading recent posts...</div>
+    </div>
+</section>
+
+<section class="features">
+    <h2 class="section-title">Features</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <h3 class="feature-title">Fast & Lightweight</h3>
+            <p class="feature-description">Built with Go for maximum performance and minimal resource usage.</p>
+        </div>
+        <div class="feature-card">
+            <h3 class="feature-title">Modern Frontend</h3>
+            <p class="feature-description">Enhanced with HTMX for dynamic interactions without heavy JavaScript.</p>
+        </div>
+        <div class="feature-card">
+            <h3 class="feature-title">Clean Architecture</h3>
+            <p class="feature-description">Domain-driven design with proper separation of concerns.</p>
+        </div>
+    </div>
+</section>
+{{end}}

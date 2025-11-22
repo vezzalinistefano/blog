@@ -29,6 +29,10 @@ func New(cfg *config.Config, h *handler.Handler, l logger.Logger) *Server {
 func (s *Server) Start() error {
 	mux := http.NewServeMux()
 
+	// Static file serving
+	fileServer := http.FileServer(http.Dir("web/static/"))
+	mux.Handle("/static/", http.StripPrefix("/static/", fileServer))
+
 	// Register routes
 	mux.HandleFunc("/health", s.handler.Health)
 	mux.HandleFunc("/", s.handler.Home)

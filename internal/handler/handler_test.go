@@ -10,11 +10,13 @@ import (
 	"testing"
 
 	"github.com/vezzalinistefano/blog/internal/logger"
+	"github.com/vezzalinistefano/blog/internal/template"
 )
 
 func TestHandler_Health(t *testing.T) {
 	l := logger.NewDevelopment()
-	h := New(l)
+	renderer := template.NewTestRenderer(map[string]string{})
+	h := New(l, renderer)
 
 	req := httptest.NewRequest("GET", "/health", nil)
 	w := httptest.NewRecorder()
@@ -63,7 +65,12 @@ func TestHandler_Home(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			l := logger.NewDevelopment()
-			h := New(l)
+			testTemplates := map[string]string{
+				"base.html": `<!DOCTYPE html><html><head><title>{{.Title}}</title></head><body>{{template "content" .}}</body></html>`,
+				"home.html": `{{define "content"}}<h1>Welcome to {{.PageTitle}}</h1>{{end}}`,
+			}
+			renderer := template.NewTestRenderer(testTemplates)
+			h := New(l, renderer)
 			req := httptest.NewRequest("GET", tt.path, nil)
 			w := httptest.NewRecorder()
 
