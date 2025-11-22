@@ -1,0 +1,75 @@
+{{define "content"}}
+<div class="posts-header">
+    <h1 class="page-title">All Posts</h1>
+    <p class="page-subtitle">Discover articles about Go, web development, and software engineering.</p>
+</div>
+
+<div class="posts-filters">
+    <div class="filter-group">
+        <label for="tag-filter" class="filter-label">Filter by tag:</label>
+        <select id="tag-filter" class="filter-select" 
+                hx-get="/posts" 
+                hx-trigger="change" 
+                hx-target="#posts-list" 
+                hx-include="this">
+            <option value="">All tags</option>
+            {{range .Data.Tags}}
+            <option value="{{.}}">{{.}}</option>
+            {{end}}
+        </select>
+    </div>
+    
+    <div class="posts-count">
+        <span class="count-text">{{len .Data.Posts}} {{if eq (len .Data.Posts) 1}}post{{else}}posts{{end}} found</span>
+    </div>
+</div>
+
+<div id="posts-list" class="posts-list">
+    {{if .Data.Posts}}
+        {{range .Data.Posts}}
+        <article class="post-card">
+            <header class="post-card-header">
+                <h2 class="post-card-title">
+                    <a href="/posts/{{.ID}}" class="post-link">{{.Title}}</a>
+                </h2>
+                <div class="post-meta">
+                    <time class="post-date" datetime="{{.PublishedAt.Format "2006-01-02"}}">
+                        {{.PublishedAt.Format "January 2, 2006"}}
+                    </time>
+                    {{if .Author}}
+                    <span class="post-author">by {{.Author}}</span>
+                    {{end}}
+                </div>
+            </header>
+            
+            <div class="post-card-content">
+                {{if .Summary}}
+                <p class="post-summary">{{.Summary}}</p>
+                {{else}}
+                <p class="post-excerpt">{{.Excerpt 150}}</p>
+                {{end}}
+            </div>
+            
+            {{if .Tags}}
+            <footer class="post-card-footer">
+                <div class="post-tags">
+                    {{range .Tags}}
+                    <a href="/posts?tag={{.}}" class="tag-link">{{.}}</a>
+                    {{end}}
+                </div>
+            </footer>
+            {{end}}
+        </article>
+        {{end}}
+    {{else}}
+    <div class="empty-state">
+        <h3 class="empty-title">No posts found</h3>
+        <p class="empty-message">There are no published posts yet. Check back soon for new content!</p>
+    </div>
+    {{end}}
+</div>
+
+<div class="posts-pagination">
+    <!-- Pagination will be added when we implement it -->
+</div>
+{{end}}

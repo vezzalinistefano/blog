@@ -35,6 +35,7 @@ func (s *Server) Start() error {
 
 	// Register routes
 	mux.HandleFunc("/health", s.handler.Health)
+	mux.HandleFunc("/posts", s.handler.Posts)
 	mux.HandleFunc("/", s.handler.Home)
 
 	addr := fmt.Sprintf("%s:%d", s.config.Host, s.config.Port)

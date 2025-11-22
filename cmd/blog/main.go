@@ -9,6 +9,7 @@ import (
 	"github.com/vezzalinistefano/blog/internal/config"
 	"github.com/vezzalinistefano/blog/internal/handler"
 	"github.com/vezzalinistefano/blog/internal/logger"
+	"github.com/vezzalinistefano/blog/internal/post"
 	"github.com/vezzalinistefano/blog/internal/server"
 	"github.com/vezzalinistefano/blog/internal/template"
 )
@@ -36,8 +37,11 @@ func main() {
 		log.Fatalf("failed to initialize template renderer: %v", err)
 	}
 	
+	// Initialize post repository
+	postRepo := post.NewFileRepository(cfg.StoragePath, l)
+	
 	// Initialize dependencies
-	h := handler.New(l, renderer)
+	h := handler.New(l, renderer, postRepo)
 	s := server.New(cfg, h, l)
 	
 	// Start server

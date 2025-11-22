@@ -10,9 +10,38 @@
 
 <section class="recent-posts">
     <h2 class="section-title">Recent Posts</h2>
-    <div class="posts-grid" hx-get="/api/posts/recent" hx-trigger="load" hx-target="this">
-        <div class="loading">Loading recent posts...</div>
+    {{if .Data.Posts}}
+    <div class="posts-grid">
+        {{range .Data.Posts}}
+        <article class="post-card">
+            <header class="post-card-header">
+                <h3 class="post-card-title">
+                    <a href="/posts/{{.ID}}" class="post-link">{{.Title}}</a>
+                </h3>
+                <div class="post-meta">
+                    <time class="post-date" datetime="{{.PublishedAt.Format "2006-01-02"}}">
+                        {{.PublishedAt.Format "January 2, 2006"}}
+                    </time>
+                </div>
+            </header>
+            <div class="post-card-content">
+                {{if .Summary}}
+                <p class="post-summary">{{.Summary}}</p>
+                {{else}}
+                <p class="post-excerpt">{{.Excerpt 100}}</p>
+                {{end}}
+            </div>
+        </article>
+        {{end}}
     </div>
+    <div class="section-actions">
+        <a href="/posts" class="btn btn-secondary">View All Posts</a>
+    </div>
+    {{else}}
+    <div class="empty-state">
+        <p class="empty-message">No posts available yet. Check back soon for new content!</p>
+    </div>
+    {{end}}
 </section>
 
 <section class="features">

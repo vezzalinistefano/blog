@@ -21,7 +21,9 @@
     </header>
 
     <main class="main">
-        {{template "content" .}}
+        {{block "content" .}}
+        <div>Content not found</div>
+        {{end}}
     </main>
 
     <footer class="footer">

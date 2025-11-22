@@ -24,21 +24,37 @@ type PageData struct {
 
 // Renderer handles template parsing and execution
 type Renderer struct {
-	templates *template.Template
+	templates map[string]*template.Template
 	logger    logger.Logger
 }
 
 // New creates a new template renderer
 func New(templatesDir string, l logger.Logger) (*Renderer, error) {
-	// Parse all templates in the directory
-	pattern := filepath.Join(templatesDir, "*.html")
-	tmpl, err := template.ParseGlob(pattern)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse templates from %s: %w", templatesDir, err)
+	templates := make(map[string]*template.Template)
+	
+	// Define template names to parse
+	templateNames := []string{"home", "posts"}
+	
+	// Parse base template first
+	basePattern := filepath.Join(templatesDir, "base.html")
+	
+	for _, name := range templateNames {
+		// Parse base template and the specific page template together
+		templateFiles := []string{
+			basePattern,
+			filepath.Join(templatesDir, name+".html"),
+		}
+		
+		tmpl, err := template.ParseFiles(templateFiles...)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse template %s: %w", name, err)
+		}
+		
+		templates[name] = tmpl
 	}
 	
 	return &Renderer{
-		templates: tmpl,
+		templates: templates,
 		logger:    l,
 	}, nil
 }
@@ -50,9 +66,14 @@ func (r *Renderer) Render(w http.ResponseWriter, templateName string, data PageD
 		data.Description = "ZZave Blog - A modern blog powered by Go and HTMX"
 	}
 	
-	// The template name should match the HTML file (without extension)
-	// We execute the base template which includes the content template
-	err := r.templates.ExecuteTemplate(w, "base.html", data)
+	// Get the specific template
+	tmpl, exists := r.templates[templateName]
+	if !exists {
+		return fmt.Errorf("template not found: %s", templateName)
+	}
+	
+	// Execute the base template which will include the content block
+	err := tmpl.ExecuteTemplate(w, "base.html", data)
 	if err != nil {
 		r.logger.Error("template rendering failed", 
 			"template", templateName, 
