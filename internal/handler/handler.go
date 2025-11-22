@@ -46,7 +46,6 @@ func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	
-	h.logger.Info("home page requested", "method", r.Method, "user_agent", r.Header.Get("User-Agent"))
 
 	w.Header().Set("Content-Type", "text/html")
 	
@@ -83,7 +82,6 @@ func (h *Handler) Home(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Posts(w http.ResponseWriter, r *http.Request) {
-	h.logger.Info("posts page requested", "method", r.Method, "user_agent", r.Header.Get("User-Agent"))
 
 	w.Header().Set("Content-Type", "text/html")
 	

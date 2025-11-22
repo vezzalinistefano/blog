@@ -10,6 +10,7 @@ import (
 	"github.com/vezzalinistefano/blog/internal/config"
 	"github.com/vezzalinistefano/blog/internal/handler"
 	"github.com/vezzalinistefano/blog/internal/logger"
+	"github.com/vezzalinistefano/blog/internal/middleware"
 )
 
 type Server struct {
@@ -29,14 +30,14 @@ func New(cfg *config.Config, h *handler.Handler, l logger.Logger) *Server {
 func (s *Server) Start() error {
 	mux := http.NewServeMux()
 
-	// Static file serving
+	// Static file serving (no middleware for static files)
 	fileServer := http.FileServer(http.Dir("web/static/"))
 	mux.Handle("/static/", http.StripPrefix("/static/", fileServer))
 
-	// Register routes
-	mux.HandleFunc("/health", s.handler.Health)
-	mux.HandleFunc("/posts", s.handler.Posts)
-	mux.HandleFunc("/", s.handler.Home)
+	// Register routes with logging middleware
+	mux.Handle("/health", middleware.LoggingMiddleware(s.logger)(http.HandlerFunc(s.handler.Health)))
+	mux.Handle("/posts", middleware.LoggingMiddleware(s.logger)(http.HandlerFunc(s.handler.Posts)))
+	mux.Handle("/", middleware.LoggingMiddleware(s.logger)(http.HandlerFunc(s.handler.Home)))
 
 	addr := fmt.Sprintf("%s:%d", s.config.Host, s.config.Port)
 	s.logger.Info("server listening", "address", addr)
