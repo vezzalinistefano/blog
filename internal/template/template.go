@@ -33,7 +33,7 @@ func New(templatesDir string, l logger.Logger) (*Renderer, error) {
 	templates := make(map[string]*template.Template)
 	
 	// Define template names to parse
-	templateNames := []string{"home", "posts"}
+	templateNames := []string{"home", "posts", "post"}
 	
 	// Parse base template first
 	basePattern := filepath.Join(templatesDir, "base.html")

@@ -5,10 +5,14 @@ package post
 
 import (
 	"fmt"
+	"html/template"
 	"regexp"
 	"strings"
 	"time"
 
+	"github.com/gomarkdown/markdown"
+	"github.com/gomarkdown/markdown/html"
+	"github.com/gomarkdown/markdown/parser"
 	"gopkg.in/yaml.v3"
 )
 
@@ -87,6 +91,24 @@ func (p *Post) Excerpt(maxLength int) string {
 	}
 	
 	return truncated + "..."
+}
+
+// RenderHTML converts the post's markdown content to HTML
+func (p *Post) RenderHTML() template.HTML {
+	// Create markdown parser with extensions
+	extensions := parser.CommonExtensions | parser.AutoHeadingIDs | parser.NoEmptyLineBeforeBlock
+	parser := parser.NewWithExtensions(extensions)
+	
+	// Create HTML renderer with options
+	htmlFlags := html.CommonFlags | html.HrefTargetBlank
+	opts := html.RendererOptions{Flags: htmlFlags}
+	renderer := html.NewRenderer(opts)
+	
+	// Convert markdown to HTML
+	htmlBytes := markdown.ToHTML([]byte(p.Content), parser, renderer)
+	
+	// Return as template.HTML to prevent escaping in templates
+	return template.HTML(htmlBytes)
 }
 
 // ParseMetadata parses YAML frontmatter into metadata

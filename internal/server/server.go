@@ -36,6 +36,7 @@ func (s *Server) Start() error {
 
 	// Register routes with logging middleware
 	mux.Handle("/health", middleware.LoggingMiddleware(s.logger)(http.HandlerFunc(s.handler.Health)))
+	mux.Handle("/posts/", middleware.LoggingMiddleware(s.logger)(http.HandlerFunc(s.handler.Post)))
 	mux.Handle("/posts", middleware.LoggingMiddleware(s.logger)(http.HandlerFunc(s.handler.Posts)))
 	mux.Handle("/", middleware.LoggingMiddleware(s.logger)(http.HandlerFunc(s.handler.Home)))
 

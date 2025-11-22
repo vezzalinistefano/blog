@@ -1,0 +1,70 @@
+{{define "content"}}
+<article class="post-detail">
+    <header class="post-header">
+        <h1 class="post-title">{{.Data.Post.Title}}</h1>
+        
+        <div class="post-meta">
+            <time class="post-date" datetime="{{.Data.Post.PublishedAt.Format "2006-01-02"}}">
+                {{.Data.Post.PublishedAt.Format "January 2, 2006"}}
+            </time>
+            {{if .Data.Post.Author}}
+            <span class="post-author">by {{.Data.Post.Author}}</span>
+            {{end}}
+        </div>
+        
+        {{if .Data.Post.Summary}}
+        <div class="post-summary">
+            <p class="post-summary-text">{{.Data.Post.Summary}}</p>
+        </div>
+        {{end}}
+        
+        {{if .Data.Post.Tags}}
+        <div class="post-tags">
+            {{range .Data.Post.Tags}}
+            <a href="/posts?tag={{.}}" class="tag-link">{{.}}</a>
+            {{end}}
+        </div>
+        {{end}}
+    </header>
+    
+    <div class="post-content">
+        {{.Data.Post.RenderHTML}}
+    </div>
+    
+    <footer class="post-footer">
+        <div class="post-navigation">
+            <a href="/posts" class="btn btn-secondary">← Back to Posts</a>
+        </div>
+        
+        <div class="post-sharing">
+            <h3 class="sharing-title">Share this post</h3>
+            <div class="sharing-links">
+                <a href="https://twitter.com/intent/tweet?text={{.Data.Post.Title}}&url={{.Data.Post.ID}}" 
+                   class="share-link share-twitter" 
+                   target="_blank" 
+                   rel="noopener noreferrer">
+                    Twitter
+                </a>
+                <a href="https://www.linkedin.com/sharing/share-offsite/?url={{.Data.Post.ID}}" 
+                   class="share-link share-linkedin" 
+                   target="_blank" 
+                   rel="noopener noreferrer">
+                    LinkedIn
+                </a>
+                <button onclick="navigator.clipboard.writeText(window.location.href)" 
+                        class="share-link share-copy">
+                    Copy Link
+                </button>
+            </div>
+        </div>
+    </footer>
+</article>
+
+<aside class="related-posts">
+    <h3 class="related-title">More Articles</h3>
+    <p class="related-description">
+        <a href="/posts" class="link">Browse all posts</a> or 
+        <a href="/" class="link">return to homepage</a>
+    </p>
+</aside>
+{{end}}

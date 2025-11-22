@@ -4,6 +4,7 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -164,4 +165,144 @@ func (m *MockPostRepository) GetPublished() ([]*post.Post, error) {
 
 func (m *MockPostRepository) GetByTags(tags []string) ([]*post.Post, error) {
 	return m.GetPublished()
+}
+
+func TestHandler_Post(t *testing.T) {
+	tests := []struct {
+		name           string
+		path           string
+		posts          []*post.Post
+		expectedStatus int
+		shouldContain  string
+	}{
+		{
+			name: "valid published post",
+			path: "/posts/test-post",
+			posts: []*post.Post{
+				{
+					ID:          "test-post",
+					Title:       "Test Post",
+					Content:     "# Test Content\n\nThis is a test post.",
+					Summary:     "A test post for testing",
+					PublishedAt: time.Now().Add(-time.Hour), // Published 1 hour ago
+					Tags:        []string{"test"},
+					Author:      "Test Author",
+				},
+			},
+			expectedStatus: http.StatusOK,
+			shouldContain:  "Test Post",
+		},
+		{
+			name:           "post not found",
+			path:           "/posts/nonexistent",
+			posts:          []*post.Post{},
+			expectedStatus: http.StatusNotFound,
+			shouldContain:  "",
+		},
+		{
+			name: "unpublished post",
+			path: "/posts/draft-post",
+			posts: []*post.Post{
+				{
+					ID:          "draft-post",
+					Title:       "Draft Post",
+					Content:     "Draft content",
+					PublishedAt: time.Now().Add(time.Hour), // Future publish date
+				},
+			},
+			expectedStatus: http.StatusNotFound,
+			shouldContain:  "",
+		},
+		{
+			name:           "invalid path format",
+			path:           "/posts/",
+			posts:          []*post.Post{},
+			expectedStatus: http.StatusNotFound,
+			shouldContain:  "",
+		},
+		{
+			name: "post with markdown content",
+			path: "/posts/markdown-post",
+			posts: []*post.Post{
+				{
+					ID:          "markdown-post",
+					Title:       "Markdown Post",
+					Content:     "## Subtitle\n\n**Bold text** and *italic text*.\n\n- List item 1\n- List item 2",
+					PublishedAt: time.Now().Add(-time.Hour),
+				},
+			},
+			expectedStatus: http.StatusOK,
+			shouldContain:  "Markdown Post",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := logger.NewDevelopment()
+			testTemplates := map[string]string{
+				"base.html": `<!DOCTYPE html><html><head><title>{{.Title}}</title></head><body>{{template "content" .}}</body></html>`,
+				"post.html": `{{define "content"}}<h1>{{.Data.Post.Title}}</h1><div>{{.Data.Post.RenderHTML}}</div>{{end}}`,
+			}
+			renderer := template.NewTestRenderer(testTemplates)
+			
+			mockRepo := &MockPostRepository{
+				posts: tt.posts,
+			}
+			
+			h := New(l, renderer, mockRepo)
+			req := httptest.NewRequest("GET", tt.path, nil)
+			w := httptest.NewRecorder()
+
+			h.Post(w, req)
+
+			if w.Code != tt.expectedStatus {
+				t.Errorf("Post() status = %v, want %v", w.Code, tt.expectedStatus)
+			}
+
+			if tt.shouldContain != "" && !strings.Contains(w.Body.String(), tt.shouldContain) {
+				t.Errorf("Post() body should contain %v, got: %v", tt.shouldContain, w.Body.String())
+			}
+		})
+	}
+}
+
+func TestHandler_Post_RepositoryError(t *testing.T) {
+	l := logger.NewDevelopment()
+	testTemplates := map[string]string{
+		"base.html": `<!DOCTYPE html><html><head><title>{{.Title}}</title></head><body>{{template "content" .}}</body></html>`,
+		"post.html": `{{define "content"}}<h1>{{.Data.Post.Title}}</h1>{{end}}`,
+	}
+	renderer := template.NewTestRenderer(testTemplates)
+	
+	// Create a mock that returns an error
+	mockRepo := &ErrorPostRepository{}
+	
+	h := New(l, renderer, mockRepo)
+	req := httptest.NewRequest("GET", "/posts/test-post", nil)
+	w := httptest.NewRecorder()
+
+	h.Post(w, req)
+
+	if w.Code != http.StatusInternalServerError {
+		t.Errorf("Post() with repository error should return %v, got %v", http.StatusInternalServerError, w.Code)
+	}
+}
+
+// ErrorPostRepository for testing error scenarios
+type ErrorPostRepository struct{}
+
+func (e *ErrorPostRepository) GetAll() ([]*post.Post, error) {
+	return nil, fmt.Errorf("repository error")
+}
+
+func (e *ErrorPostRepository) GetByID(id string) (*post.Post, error) {
+	return nil, fmt.Errorf("repository error")
+}
+
+func (e *ErrorPostRepository) GetPublished() ([]*post.Post, error) {
+	return nil, fmt.Errorf("repository error")
+}
+
+func (e *ErrorPostRepository) GetByTags(tags []string) ([]*post.Post, error) {
+	return nil, fmt.Errorf("repository error")
 }

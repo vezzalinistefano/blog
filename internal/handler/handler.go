@@ -6,6 +6,7 @@ package handler
 import (
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/vezzalinistefano/blog/internal/logger"
 	"github.com/vezzalinistefano/blog/internal/post"
@@ -153,4 +154,65 @@ func (h *Handler) collectAllTags() []string {
 	}
 	
 	return tags
+}
+
+func (h *Handler) Post(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html")
+	
+	// Extract post ID from URL path (/posts/{id})
+	path := strings.TrimPrefix(r.URL.Path, "/posts/")
+	if path == "" || path == r.URL.Path {
+		// Invalid path format
+		http.NotFound(w, r)
+		return
+	}
+	
+	// Clean the post ID (remove any trailing slashes)
+	postID := strings.Trim(path, "/")
+	if postID == "" {
+		http.NotFound(w, r)
+		return
+	}
+	
+	h.logger.Debug("fetching individual post", "post_id", postID)
+	
+	// Get the post from repository
+	blogPost, err := h.postRepo.GetByID(postID)
+	if err != nil {
+		h.logger.Error("failed to retrieve post", "post_id", postID, "error", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+	
+	if blogPost == nil {
+		h.logger.Debug("post not found", "post_id", postID)
+		http.NotFound(w, r)
+		return
+	}
+	
+	// Check if post is published (unless it's a draft request)
+	if !blogPost.IsPublished() {
+		h.logger.Debug("post not published", "post_id", postID, "published_at", blogPost.PublishedAt)
+		http.NotFound(w, r)
+		return
+	}
+	
+	// Create template data
+	postData := struct {
+		Post *post.Post
+	}{
+		Post: blogPost,
+	}
+	
+	data := template.PageData{
+		Title:       fmt.Sprintf("%s - ZZave Blog", blogPost.Title),
+		Description: blogPost.Summary,
+		Data:        postData,
+	}
+	
+	if err := h.renderer.Render(w, "post", data); err != nil {
+		h.logger.Error("failed to render post template", "post_id", postID, "error", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
 }
