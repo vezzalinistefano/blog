@@ -66,16 +66,12 @@ func TestFileRepository_GetByID_NotFound(t *testing.T) {
 	repo := NewFileRepository(tempDir, logger)
 	
 	post, err := repo.GetByID("nonexistent")
-	if err == nil {
-		t.Error("Expected error for nonexistent post, got nil")
+	if err != nil {
+		t.Errorf("Expected no error for nonexistent post, got: %v", err)
 	}
 	
 	if post != nil {
 		t.Error("Expected nil post for nonexistent ID")
-	}
-	
-	if !strings.Contains(err.Error(), "not found") {
-		t.Errorf("Expected 'not found' error, got: %v", err)
 	}
 }
 
@@ -239,4 +235,85 @@ This post is scheduled for the future.`,
 			t.Fatalf("Failed to create test file %s: %v", post.filename, err)
 		}
 	}
+}
+
+func TestFileRepository_EmptyStorage(t *testing.T) {
+	l := logger.NewDevelopment()
+	
+	// Create a temporary directory that doesn't exist
+	tempDir := t.TempDir()
+	nonExistentDir := filepath.Join(tempDir, "nonexistent")
+	
+	// Create repository with non-existent directory
+	repo := NewFileRepository(nonExistentDir, l)
+	
+	t.Run("GetAll with empty storage", func(t *testing.T) {
+		posts, err := repo.GetAll()
+		if err != nil {
+			t.Errorf("GetAll() should not error with empty storage, got: %v", err)
+		}
+		if len(posts) != 0 {
+			t.Errorf("GetAll() should return empty slice, got %d posts", len(posts))
+		}
+	})
+	
+	t.Run("GetPublished with empty storage", func(t *testing.T) {
+		posts, err := repo.GetPublished()
+		if err != nil {
+			t.Errorf("GetPublished() should not error with empty storage, got: %v", err)
+		}
+		if len(posts) != 0 {
+			t.Errorf("GetPublished() should return empty slice, got %d posts", len(posts))
+		}
+	})
+	
+	t.Run("GetByID with empty storage", func(t *testing.T) {
+		post, err := repo.GetByID("any-id")
+		if err != nil {
+			t.Errorf("GetByID() should not error with empty storage, got: %v", err)
+		}
+		if post != nil {
+			t.Errorf("GetByID() should return nil for non-existent post, got: %v", post)
+		}
+	})
+	
+	t.Run("GetByTags with empty storage", func(t *testing.T) {
+		posts, err := repo.GetByTags([]string{"golang", "web"})
+		if err != nil {
+			t.Errorf("GetByTags() should not error with empty storage, got: %v", err)
+		}
+		if len(posts) != 0 {
+			t.Errorf("GetByTags() should return empty slice, got %d posts", len(posts))
+		}
+	})
+}
+
+func TestFileRepository_EmptyDirectory(t *testing.T) {
+	l := logger.NewDevelopment()
+	
+	// Create an empty directory
+	emptyDir := t.TempDir()
+	
+	// Create repository with empty directory
+	repo := NewFileRepository(emptyDir, l)
+	
+	t.Run("GetAll with empty directory", func(t *testing.T) {
+		posts, err := repo.GetAll()
+		if err != nil {
+			t.Errorf("GetAll() should not error with empty directory, got: %v", err)
+		}
+		if len(posts) != 0 {
+			t.Errorf("GetAll() should return empty slice, got %d posts", len(posts))
+		}
+	})
+	
+	t.Run("GetByID with empty directory", func(t *testing.T) {
+		post, err := repo.GetByID("any-id")
+		if err != nil {
+			t.Errorf("GetByID() should not error with empty directory, got: %v", err)
+		}
+		if post != nil {
+			t.Errorf("GetByID() should return nil for non-existent post, got: %v", post)
+		}
+	})
 }

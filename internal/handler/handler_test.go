@@ -306,3 +306,68 @@ func (e *ErrorPostRepository) GetPublished() ([]*post.Post, error) {
 func (e *ErrorPostRepository) GetByTags(tags []string) ([]*post.Post, error) {
 	return nil, fmt.Errorf("repository error")
 }
+
+func TestHandler_EmptyRepository(t *testing.T) {
+	tests := []struct {
+		name     string
+		handler  func(*Handler, http.ResponseWriter, *http.Request)
+		path     string
+		expected string
+	}{
+		{
+			name:     "Home with empty repository",
+			handler:  (*Handler).Home,
+			path:     "/",
+			expected: "No posts available yet",
+		},
+		{
+			name:     "Posts with empty repository", 
+			handler:  (*Handler).Posts,
+			path:     "/posts",
+			expected: "No posts found",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			l := logger.NewDevelopment()
+			testTemplates := map[string]string{
+				"base.html": `<!DOCTYPE html><html><head><title>{{.Title}}</title></head><body>{{template "content" .}}</body></html>`,
+				"home.html": `{{define "content"}}
+					<h1>Welcome to ZZave Blog</h1>
+					{{if .Data.Posts}}
+					<div>Posts found</div>
+					{{else}}
+					<div>No posts available yet</div>
+					{{end}}
+				{{end}}`,
+				"posts.html": `{{define "content"}}
+					<h1>Posts</h1>
+					{{if .Data.Posts}}
+					<div>{{len .Data.Posts}} posts</div>
+					{{else}}
+					<div>No posts found</div>
+					{{end}}
+				{{end}}`,
+			}
+			renderer := template.NewTestRenderer(testTemplates)
+			
+			// Empty repository - no posts
+			emptyRepo := &MockPostRepository{posts: []*post.Post{}}
+			
+			h := New(l, renderer, emptyRepo)
+			req := httptest.NewRequest("GET", tt.path, nil)
+			w := httptest.NewRecorder()
+
+			tt.handler(h, w, req)
+
+			if w.Code != http.StatusOK {
+				t.Errorf("%s status = %v, want %v", tt.name, w.Code, http.StatusOK)
+			}
+
+			if !strings.Contains(w.Body.String(), tt.expected) {
+				t.Errorf("%s should contain %q, got: %s", tt.name, tt.expected, w.Body.String())
+			}
+		})
+	}
+}

@@ -67,7 +67,7 @@ func (r *FileRepository) GetByID(id string) (*Post, error) {
 	
 	post, exists := r.cache[id]
 	if !exists {
-		return nil, fmt.Errorf("post with ID %q not found", id)
+		return nil, nil // Post not found, return nil without error
 	}
 	
 	r.logger.Debug("retrieved post by ID", "id", id, "title", post.Title)
@@ -126,6 +126,14 @@ func (r *FileRepository) loadPosts() error {
 	
 	// Clear cache
 	r.cache = make(map[string]*Post)
+	
+	// Check if posts directory exists
+	if _, err := os.Stat(r.postsDir); os.IsNotExist(err) {
+		// Directory doesn't exist, that's fine - just have empty cache
+		r.lastScan = time.Now()
+		r.logger.Info("posts directory does not exist, starting with empty cache", "directory", r.postsDir)
+		return nil
+	}
 	
 	// Scan posts directory
 	err := filepath.Walk(r.postsDir, func(path string, info os.FileInfo, err error) error {
