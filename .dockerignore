@@ -1,0 +1,195 @@
+# ABOUTME: Docker ignore patterns for optimized builds and security
+# ABOUTME: Excludes unnecessary files to reduce build context and attack surface
+
+#############################################
+# Development and Build Artifacts
+#############################################
+
+# Git and version control
+.git/
+.gitignore
+.gitattributes
+
+# Build outputs
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test artifacts
+*.test
+coverage.out
+coverage.html
+coverage.txt
+
+# Go workspace
+go.work
+go.work.sum
+
+#############################################
+# Private and Sensitive Files
+#############################################
+
+# Private content and configuration
+storage/
+storage.bak/
+CLAUDE_GUIDE.md
+CLAUDE.md
+*.log
+logs/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.crt
+secrets/
+config/secrets/
+
+#############################################
+# Development Tools and IDEs
+#############################################
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.vim/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+#############################################
+# Documentation and Non-Runtime Files
+#############################################
+
+# Documentation (unless needed at runtime)
+*.md
+!README.md  # Keep README for container metadata
+docs/
+doc/
+
+# License files (keep for compliance if needed)
+!LICENSE*
+
+#############################################
+# Container and Deployment
+#############################################
+
+# Docker files (avoid recursive builds)
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+docker-compose*.yaml
+
+# Kubernetes manifests
+k8s/
+kubernetes/
+*.yaml
+*.yml
+!web/templates/*.html  # Keep HTML templates
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+Jenkinsfile
+
+#############################################
+# Dependencies and Package Managers
+#############################################
+
+# Go vendor (using go modules)
+vendor/
+
+# Node.js (if any frontend tooling)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+#############################################
+# Temporary and Cache Files
+#############################################
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+*.tmp
+*.temp
+
+# Cache directories
+.cache/
+cache/
+
+# Backup files
+*.bak
+*.backup
+*~
+.#*
+
+#############################################
+# Test and Development Data
+#############################################
+
+# Test data and fixtures
+testdata/
+fixtures/
+mock/
+__tests__/
+
+# Development databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Sample configuration
+*.example
+*.sample
+config.local.*
+
+#############################################
+# Security Scanning and Tools
+#############################################
+
+# Security scan results
+security-scan.json
+vulnerability-report.txt
+trivy-report.json
+snyk-report.json
+
+# Tool configurations
+.tool-versions
+.nvmrc
+.ruby-version
+.python-version
+
+#############################################
+# Makefiles and Scripts (review case by case)
+#############################################
+
+# Build scripts (usually not needed in container)
+Makefile
+scripts/
+build.sh
+deploy.sh
+*.sh
