@@ -254,12 +254,6 @@ a:focus {
   padding: var(--space-2xl);
 }
 
-/* Features Grid */
-.features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--space-lg);
-}
 
 /* Home page recent posts section */
 .recent-posts {
@@ -277,27 +271,6 @@ a:focus {
   justify-content: center;
 }
 
-.feature-card {
-  background-color: var(--color-bg-secondary);
-  padding: var(--space-xl);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border-primary);
-  transition: transform 0.2s ease-in-out;
-}
-
-.feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-}
-
-.feature-title {
-  color: var(--color-accent-primary);
-  margin-bottom: var(--space-md);
-}
-
-.feature-description {
-  margin-bottom: 0;
-}
 
 /* Footer */
 .footer {
@@ -340,9 +313,6 @@ a:focus {
     padding: var(--space-lg) var(--space-md);
   }
   
-  .features-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Focus States for Accessibility */
@@ -762,52 +732,6 @@ select:focus {
   justify-content: flex-start;
 }
 
-.post-sharing {
-  text-align: center;
-}
-
-.sharing-title {
-  font-size: 1.125rem;
-  margin-bottom: var(--space-md);
-  color: var(--color-text-primary);
-}
-
-.sharing-links {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-md);
-  flex-wrap: wrap;
-}
-
-.share-link {
-  display: inline-block;
-  padding: var(--space-sm) var(--space-lg);
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border-primary);
-  transition: all 0.2s ease-in-out;
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-
-.share-link:hover {
-  background-color: var(--color-accent-primary);
-  color: var(--color-bg-primary);
-  border-color: var(--color-accent-primary);
-  transform: translateY(-1px);
-}
-
-.share-twitter:hover {
-  background-color: #1da1f2;
-  border-color: #1da1f2;
-}
-
-.share-linkedin:hover {
-  background-color: #0077b5;
-  border-color: #0077b5;
-}
 
 .related-posts {
   max-width: 800px;
@@ -863,15 +787,6 @@ select:focus {
   .post-content h2 { font-size: 1.5rem; }
   .post-content h3 { font-size: 1.25rem; }
   
-  .sharing-links {
-    flex-direction: column;
-    align-items: center;
-  }
-  
-  .share-link {
-    width: 200px;
-    text-align: center;
-  }
   
   .related-posts {
     margin-top: var(--space-2xl);
